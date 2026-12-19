@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Keep Civil</title>
+<meta name="description" content="Keep Civil — coming soon.">
+<style>
+:root{
+  --paper:#f6ead0; --paper-hi:#fdf6e2; --paper-low:#eedcae;
+  --ink:#34200f; --ink-soft:#4a2c14;
+  --walnut:#5b3a1e; --walnut-deep:#3a2211; --walnut-light:#8a5a2b;
+  --spine-w:13px; --turn-w:min(24vw,248px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:Georgia,"Times New Roman",Times,serif; color:var(--ink);
+  overflow:hidden; position:relative; background:#e9d9b8;
+  -webkit-tap-highlight-color:transparent;
+}
+/* Warm paper shared by cover + interior */
+.paper-bg{
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(130% 92% at 46% 26%, rgba(255,254,244,.96), rgba(255,254,244,0) 58%),
+    radial-gradient(68% 52% at 86% 90%, rgba(176,124,52,.13), rgba(176,124,52,0) 62%),
+    radial-gradient(52% 38% at 14% 9%, rgba(166,112,48,.09), rgba(166,112,48,0) 60%),
+    linear-gradient(178deg,#faf0d8 0%,#f6eac9 44%,#f2e0b6 80%,#eedcae 100%);
+}
+.paper-vignette::before{
+  content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+  background:
+    radial-gradient(118% 108% at 50% 42%, rgba(0,0,0,0) 56%, rgba(93,58,22,.10) 88%, rgba(74,44,16,.17) 100%),
+    linear-gradient(90deg, rgba(93,58,22,.08), rgba(0,0,0,0) 15%, rgba(0,0,0,0) 86%, rgba(93,58,22,.05));
+}
+.paper-grain::after{
+  content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+  opacity:.06; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:260px 260px;
+}
+/* Thin walnut spine — visual only, warm brown, never black, not a button */
+.spine-strip{
+  position:absolute; top:0; left:0; bottom:0; width:var(--spine-w); z-index:6; pointer-events:none;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,220,160,.14) 0 3px, rgba(0,0,0,0) 3px 9px),
+    repeating-linear-gradient(90deg, rgba(40,20,4,.18) 0 1px, rgba(0,0,0,0) 1px 4px),
+    linear-gradient(90deg, var(--walnut-deep) 0%, var(--walnut) 52%, var(--walnut-light) 84%, #6f4520 100%);
+  box-shadow:1px 0 6px rgba(60,32,8,.28), inset -1px 0 2px rgba(255,220,160,.22);
+}
+.gutter{
+  position:absolute; top:0; bottom:0; left:var(--spine-w); width:44px; z-index:4; pointer-events:none;
+  background:linear-gradient(90deg, rgba(60,32,8,.30), rgba(74,44,16,.10) 42%, rgba(74,44,16,0) 100%);
+}
+/* ---------- INTERIOR PAGE ---------- */
+.page{position:fixed; inset:0; overflow:hidden}
+.turn{position:absolute; top:0; right:0; bottom:0; width:var(--turn-w); z-index:5; pointer-events:none}
+.turn svg{display:block; width:100%; height:100%}
+.page main{
+  position:relative; z-index:2; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  padding:32px calc(var(--turn-w) + 20px) 120px calc(24px + var(--spine-w));
+  text-align:center;
+}
+.coming{
+  font-size:clamp(1.35rem,4.5vw,2rem); font-style:italic; font-weight:400;
+  letter-spacing:.04em; color:var(--ink-soft);
+}
+/* Small bottom curl — corner lifts, next cream page shows underneath */
+.bottom-curl{
+  position:absolute; right:0; bottom:0; width:min(34vw,138px); height:min(34vw,138px);
+  z-index:7; pointer-events:none;
+  filter:drop-shadow(-6px -5px 9px rgba(84,50,16,.20));
+}
+.bottom-curl svg{display:block; width:100%; height:100%}
+/* ---------- BOOK COVER (landing) — warm cream, not dark ---------- */
+.cover{
+  position:fixed; inset:0; z-index:50; cursor:pointer; touch-action:none; overflow:hidden;
+  transform-origin:left center; will-change:transform,opacity;
+  transition:transform 1s cubic-bezier(.3,.7,.25,1), opacity .9s ease;
+  box-shadow:inset 0 0 90px rgba(93,58,22,.12), 0 0 0 1px rgba(93,58,22,.08);
+  display:flex; align-items:center; justify-content:center; text-align:center;
+}
+.cover-inner{position:relative; z-index:2; padding:28px 24px 72px; width:min(92vw,560px)}
+.cover-kicker{font-size:.66rem; letter-spacing:.42em; text-transform:uppercase; color:rgba(74,44,20,.62); margin-bottom:18px}
+.cover-title{
+  font-size:clamp(2.4rem,10vw,4.6rem); font-weight:400; line-height:1.04;
+  letter-spacing:.14em; text-transform:uppercase; color:#3a2211;
+  text-shadow:0 1px 0 rgba(255,246,220,.7);
+}
+.cover-rule{width:64px; height:1px; margin:22px auto 0; background:linear-gradient(90deg, transparent, rgba(90,58,30,.65), transparent)}
+.cover-hint{
+  position:absolute; left:0; right:0; bottom:28px; z-index:2; text-align:center;
+  font-size:.70rem; letter-spacing:.32em; text-transform:uppercase; color:rgba(74,44,20,.52);
+  animation:breathe 2.8s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:.95}}
+body.open .cover{transform:perspective(1400px) rotateY(-24deg) translateX(-106%); opacity:.25; pointer-events:none}
+@media (max-width:560px){
+  :root{--spine-w:10px; --turn-w:29vw}
+  .page main{padding:28px calc(var(--turn-w) + 12px) 110px calc(18px + var(--spine-w))}
+  .cover-title{letter-spacing:.10em}
+}
+@media (prefers-reduced-motion:reduce){.cover{transition-duration:.25s}.cover-hint{animation:none}}
+</style>
+</head>
+<body>
+  <!-- Interior: blank warm page, centred note only -->
+  <div class="page paper-bg paper-vignette paper-grain" id="page">
+    <div class="spine-strip" aria-hidden="true"></div>
+    <div class="gutter" aria-hidden="true"></div>
+    <div class="turn" aria-hidden="true">
+      <svg viewBox="0 0 280 1000" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#e7d0a2"/><stop offset=".14" stop-color="#f8ecd0"/>
+            <stop offset=".5" stop-color="#fdf6e2"/><stop offset="1" stop-color="#f1deb2"/>
+          </linearGradient>
+          <filter id="soft" x="-40%" y="-10%" width="180%" height="120%"><feGaussianBlur stdDeviation="13"/></filter>
+        </defs>
+        <path d="M84,0 C56,250 60,510 98,748 C120,872 176,952 280,992 L280,0 Z" fill="rgba(84,50,16,.30)" filter="url(#soft)" transform="translate(-24,0)"/>
+        <path d="M84,0 C56,250 60,510 98,748 C120,872 176,952 280,992 L280,0 Z" fill="url(#pg)"/>
+        <path d="M84,0 C56,250 60,510 98,748 C106,796 122,838 148,872 C110,700 96,360 108,0 Z" fill="rgba(120,78,28,.10)"/>
+      </svg>
+    </div>
+    <div class="bottom-curl" aria-hidden="true">
+      <svg viewBox="0 0 150 150" focusable="false">
+        <defs>
+          <linearGradient id="nextPage" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#eed9a6"/><stop offset=".55" stop-color="#e9d29c"/>
+            <stop offset="1" stop-color="#dfc284"/>
+          </linearGradient>
+          <linearGradient id="curlBack" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fffdf4"/><stop offset=".6" stop-color="#f9eed2"/>
+            <stop offset="1" stop-color="#eed9ab"/>
+          </linearGradient>
+          <filter id="curlSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+        </defs>
+        <!-- Next cream page underneath, exposed where the corner has lifted -->
+        <path d="M97,150 L150,97 L150,150 Z" fill="url(#nextPage)"/>
+        <path d="M107,150 L150,107" fill="none" stroke="rgba(120,78,28,.16)" stroke-width="1.4"/>
+        <path d="M150,107 L107,150 L118,150 L150,118 Z" fill="rgba(84,50,16,.20)" filter="url(#curlSoft)"/>
+        <!-- Lifted corner itself: pale underside of this page, folded up-left -->
+        <path d="M97,150 C106,124 124,106 150,97 C140,122 128,136 112,144 C107,147 101,149 97,150 Z" fill="url(#curlBack)" stroke="rgba(120,78,28,.30)" stroke-width="1.4"/>
+        <path d="M97,150 C112,132 132,114 150,97" fill="none" stroke="rgba(255,255,250,.65)" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <main><p class="coming">Coming soon.</p></main>
+  </div>
+
+  <!-- Book cover: the landing — warm cream book, swipes open -->
+  <div class="cover paper-bg paper-vignette paper-grain" id="cover" role="button" tabindex="0" aria-label="Keep Civil — open the book">
+    <div class="spine-strip" aria-hidden="true"></div>
+    <div class="gutter" aria-hidden="true"></div>
+    <div class="bottom-curl" aria-hidden="true" style="opacity:.85; width:min(28vw,110px); height:min(28vw,110px)">
+      <svg viewBox="0 0 150 150" focusable="false">
+        <defs>
+          <linearGradient id="nextPageCover" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#eed9a6"/><stop offset="1" stop-color="#dfc284"/>
+          </linearGradient>
+          <linearGradient id="curlBackCover" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#eed9ab"/>
+          </linearGradient>
+        </defs>
+        <path d="M97,150 L150,97 L150,150 Z" fill="url(#nextPageCover)"/>
+        <path d="M107,150 L150,107" fill="none" stroke="rgba(120,78,28,.16)" stroke-width="1.4"/>
+        <path d="M97,150 C106,124 124,106 150,97 C140,122 128,136 112,144 C107,147 101,149 97,150 Z" fill="url(#curlBackCover)" stroke="rgba(120,78,28,.30)" stroke-width="1.4"/>
+      </svg>
+    </div>
+    <div class="cover-inner">
+      <p class="cover-kicker">Vol. 1</p>
+      <h1 class="cover-title">Keep<br>Civil</h1>
+      <div class="cover-rule" aria-hidden="true"></div>
+    </div>
+    <p class="cover-hint">Swipe to open</p>
+  </div>
+<script>
+(function(){
+  var body=document.body, cover=document.getElementById('cover');
+  var opened=false;
+  function openBook(){
+    if(opened) return; opened=true;
+    body.classList.add('open');
+    cover.setAttribute('aria-hidden','true'); cover.setAttribute('tabindex','-1');
+    setTimeout(function(){ cover.style.visibility='hidden'; },1050);
+  }
+  cover.addEventListener('click', openBook);
+  cover.addEventListener('keydown', function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openBook(); }
+  });
+  var sx=null, sy=null, dx=0;
+  cover.addEventListener('pointerdown', function(e){ sx=e.clientX; sy=e.clientY; dx=0; });
+  cover.addEventListener('pointermove', function(e){
+    if(sx===null) return; dx=e.clientX-sx;
+    var p=Math.min(Math.abs(dx)/220,1);
+    if(dx<0) cover.style.transform='perspective(1400px) rotateY('+(-24*p)+'deg) translateX('+(-60*p)+'%)';
+  });
+  function endDrag(e){
+    if(sx===null) return;
+    var dy=e.clientY-(sy||e.clientY);
+    if(Math.abs(dx)>55 || (Math.abs(dx)>Math.abs(dy)*1.4 && Math.abs(dx)>30)){ cover.style.transform=''; openBook(); }
+    else { cover.style.transform=''; }
+    sx=null; sy=null; dx=0;
+  }
+  cover.addEventListener('pointerup', endDrag);
+  cover.addEventListener('pointercancel', function(){ cover.style.transform=''; sx=null; });
+})();
+</script>
+</body>
+</html>
